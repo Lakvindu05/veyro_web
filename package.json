@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "cd frontend && (test -d node_modules || npm ci) && npm run build"
+  }
+}

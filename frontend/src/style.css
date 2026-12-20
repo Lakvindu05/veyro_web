@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Warm off-white, near-black ink and a burnt-orange accent */
+  --color-paper: #f7f5f1;
+  --color-stone-50: #f3f0ea;
+  --color-stone-100: #ebe6dd;
+  --color-stone-200: #ddd6ca;
+  --color-stone-300: #c6bdae;
+  --color-stone-500: #8a8173;
+  --color-stone-600: #6b6357;
+  --color-ink: #141414;
+  --color-ink-soft: #2a2a2a;
+  --color-ember-500: #d25a1e;
+  --color-ember-600: #b84a14;
+  --color-ember-50: #fbeee6;
+  --color-moss-600: #3f6b3a;
+}
+
+/* Small uppercase label above headings */
+@utility eyebrow {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* Primary and secondary buttons */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  transition: background-color 150ms, color 150ms, border-color 150ms, opacity 150ms;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+@utility field {
+  display: block;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.625rem 0.875rem;
+  background-color: white;
+  border: 1px solid var(--color-stone-200);
+  border-radius: 0.625rem;
+  font-size: 0.95rem;
+  &:focus {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 1px;
+    border-color: transparent;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-ember-500);
+  outline-offset: 2px;
+}
+
+/* Product descriptions come from the Desk's text editor */
+.prose-veyro p { margin-block: 0.75rem; }
+.prose-veyro ul { list-style: disc; padding-left: 1.25rem; margin-block: 0.75rem; }
+.prose-veyro ol { list-style: decimal; padding-left: 1.25rem; margin-block: 0.75rem; }
+.prose-veyro a { text-decoration: underline; }
+.prose-veyro strong { font-weight: 700; }
+.prose-veyro h2, .prose-veyro h3 { font-weight: 700; margin-top: 1.25rem; }

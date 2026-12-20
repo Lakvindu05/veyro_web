@@ -5,6 +5,20 @@ app_description = "Veyro Web"
 app_email = "jal.siriwardena@gmail.com"
 app_license = "mit"
 
+# The shoe shop backend (catalogue, stock, orders and payments) this website runs on
+required_apps = ["shoe_store"]
+
+# serve the pre-rendered Vue site (frontend/) ahead of Frappe's own pages
+page_renderer = [
+	"veyro_web.website.renderer.VueSiteRenderer",
+	"veyro_web.website.renderer.SeoFilesRenderer",
+]
+
+# /index.html would otherwise resolve to Frappe's default home page (login)
+website_redirects = [
+	{"source": r"/index\.html", "target": "/"},
+]
+
 # Apps
 # ------------------
 

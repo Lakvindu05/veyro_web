@@ -53,3 +53,6 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Vue site build output (built by `bench build` / `npm run build`)
+veyro_web/public/frontend/
