@@ -7,7 +7,7 @@
 export const hero = {
   eyebrow: 'New season',
   title: 'Made to move.',
-  text: 'Considered footwear designed in Sri Lanka, made for city streets, long days and everything in between.',
+  text: 'Step into comfort and style: everyday shoes, delivered island-wide or ready to collect.',
   primary: { label: 'Shop new arrivals', to: '/shop?sort=newest' },
   secondary: { label: 'Shop all', to: '/shop' },
   image: '' as string,

@@ -23,7 +23,7 @@ const categories = computed(() => {
 })
 
 usePageMeta({
-  title: `${site.name} | Footwear designed in Sri Lanka`,
+  title: `${site.name} | ${site.tagline}`,
   description: 'Shop Veyro shoes for men, women and kids. Island-wide delivery or free store pickup, and pay in 3 interest-free instalments with Koko or Mintpay.',
   schema: [{
     '@type': 'OnlineStore',
@@ -32,6 +32,10 @@ usePageMeta({
     ...(site.url ? { url: site.url } : {}),
     'currenciesAccepted': 'LKR',
     'areaServed': 'LK',
+    ...(site.email ? { email: site.email } : {}),
+    ...(site.phone ? { telephone: site.phone } : {}),
+    ...(site.address ? { address: { '@type': 'PostalAddress', 'addressLocality': site.address, 'addressCountry': 'LK' } } : {}),
+    ...(Object.values(site.social).some(Boolean) ? { sameAs: Object.values(site.social).filter(Boolean) } : {}),
   }],
 })
 </script>

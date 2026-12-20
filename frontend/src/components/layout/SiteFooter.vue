@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { Mail, MapPin, Phone } from 'lucide-vue-next'
+import { ArrowUpRight, Mail, MapPin, Phone } from 'lucide-vue-next'
 
 import { helpLinks, navLinks, site } from '../../site'
 
 const year = new Date().getFullYear()
+const hasContact = Boolean(site.email || site.phone || site.address)
 const socials = Object.entries(site.social)
   .filter(([, url]) => url)
   .map(([name, url]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), url }))
@@ -40,7 +41,8 @@ const socials = Object.entries(site.social)
         </ul>
       </div>
 
-      <div v-if="site.email || site.phone || site.address || socials.length" class="col-span-2 md:col-span-1">
+      <div v-if="hasContact || socials.length" class="col-span-2 md:col-span-1">
+        <template v-if="hasContact">
         <h2 class="eyebrow text-white">Get in touch</h2>
         <ul class="mt-5 space-y-3 text-sm">
           <li v-if="site.email" class="flex items-start gap-3">
@@ -59,11 +61,25 @@ const socials = Object.entries(site.social)
             <RouterLink to="/contact" class="-my-2.5 inline-flex min-h-10 items-center transition hover:text-white">Contact page</RouterLink>
           </li>
         </ul>
-        <ul v-if="socials.length" class="mt-6 flex gap-4 text-sm">
-          <li v-for="social in socials" :key="social.name">
-            <a :href="social.url" target="_blank" rel="noopener" class="inline-flex min-h-10 items-center font-semibold transition hover:text-white">{{ social.name }}</a>
-          </li>
-        </ul>
+        </template>
+
+        <template v-if="socials.length">
+          <h2 class="eyebrow text-white" :class="{ 'mt-8': hasContact }">Follow us</h2>
+          <ul class="mt-3 flex flex-wrap gap-x-5 text-sm sm:mt-4">
+            <li v-for="social in socials" :key="social.name">
+              <a
+                :href="social.url"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex min-h-10 items-center gap-1.5 font-semibold transition hover:text-white"
+              >
+                {{ social.name }}
+                <ArrowUpRight class="size-3.5" aria-hidden="true" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          </ul>
+        </template>
       </div>
     </div>
 

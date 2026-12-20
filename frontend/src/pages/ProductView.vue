@@ -183,7 +183,7 @@ usePageMeta(() => {
   if (!p) {
     return {
       title: notFound.value ? 'Product not found' : 'Shoes',
-      description: 'Veyro footwear, designed in Sri Lanka.',
+      description: `Veyro shoes. ${site.tagline}.`,
       noindex: notFound.value,
     }
   }
