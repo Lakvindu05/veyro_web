@@ -62,14 +62,15 @@ watch(() => route.fullPath, () => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-50">
+  <!-- -top-9 = the announcement bar's height: it scrolls away and the navigation row sticks -->
+  <header class="sticky -top-9 z-50">
     <AnnouncementBar />
 
     <div class="border-b border-stone-200 bg-paper/95 backdrop-blur">
       <div class="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 sm:px-6 lg:h-[4.5rem] lg:grid-cols-[auto_1fr_auto] lg:px-8">
         <button
           type="button"
-          class="-ml-2 justify-self-start rounded-full p-2 hover:bg-stone-100 lg:hidden"
+          class="-ml-2.5 justify-self-start rounded-full p-2.5 hover:bg-stone-100 lg:hidden"
           aria-controls="mobile-menu"
           :aria-expanded="menuOpen"
           @click="menuOpen = !menuOpen; searchOpen = false"
@@ -79,7 +80,7 @@ watch(() => route.fullPath, () => {
           <Menu v-else class="size-6" aria-hidden="true" />
         </button>
 
-        <RouterLink to="/" class="text-[1.65rem] font-extrabold leading-none tracking-[0.28em] lg:mr-6" aria-label="Veyro home">
+        <RouterLink to="/" class="py-2.5 text-[1.5rem] font-extrabold leading-none tracking-[0.28em] min-[400px]:text-[1.65rem] lg:mr-6" aria-label="Veyro home">
           VEYRO
         </RouterLink>
 
@@ -109,7 +110,7 @@ watch(() => route.fullPath, () => {
           </a>
           <button
             type="button"
-            class="rounded-full p-2 hover:bg-stone-100"
+            class="rounded-full p-2.5 hover:bg-stone-100"
             aria-controls="site-search"
             :aria-expanded="searchOpen"
             @click="toggleSearch"
@@ -117,12 +118,12 @@ watch(() => route.fullPath, () => {
             <span class="sr-only">Search</span>
             <Search class="size-[1.35rem]" aria-hidden="true" />
           </button>
-          <button type="button" class="relative -mr-2 rounded-full p-2 hover:bg-stone-100" @click="cart.drawerOpen = true">
+          <button type="button" class="relative -mr-2.5 rounded-full p-2.5 hover:bg-stone-100" @click="cart.drawerOpen = true">
             <span class="sr-only">Cart, {{ cart.count }} {{ cart.count === 1 ? 'item' : 'items' }}</span>
             <ShoppingBag class="size-[1.35rem]" aria-hidden="true" />
             <span
               v-if="cart.count"
-              class="absolute right-0.5 top-0.5 flex size-[1.1rem] items-center justify-center rounded-full bg-ember-500 text-[0.65rem] font-bold text-white"
+              class="absolute right-1 top-1 flex size-[1.1rem] items-center justify-center rounded-full bg-ember-500 text-[0.65rem] font-bold text-white"
               aria-hidden="true"
             >
               {{ cart.count > 9 ? '9+' : cart.count }}

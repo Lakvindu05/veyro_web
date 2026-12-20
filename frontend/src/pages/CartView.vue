@@ -61,7 +61,7 @@ usePageMeta({ title: 'Your cart', description: 'Your Veyro shopping cart.', noin
         >
           Checkout
         </RouterLink>
-        <RouterLink to="/shop" class="mt-4 block text-center text-sm font-semibold underline underline-offset-4">Continue shopping</RouterLink>
+        <RouterLink to="/shop" class="mt-2 flex min-h-11 items-center justify-center text-sm font-semibold underline underline-offset-4">Continue shopping</RouterLink>
       </aside>
     </div>
   </div>

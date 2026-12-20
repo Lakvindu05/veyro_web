@@ -38,8 +38,8 @@ const MAX_DOTS = 5
       >
 
       <div class="absolute left-3 top-3 flex flex-col items-start gap-1.5">
-        <span v-if="save" class="rounded-full bg-ember-500 px-2.5 py-1 text-[0.7rem] font-bold text-white">Save {{ save }}%</span>
-        <span v-if="product.is_new" class="rounded-full bg-white px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wider">New</span>
+        <span v-if="save" class="rounded-full bg-ember-500 px-2.5 py-1 text-xs font-bold text-white">Save {{ save }}%</span>
+        <span v-if="product.is_new" class="rounded-full bg-white px-2.5 py-1 text-xs font-bold uppercase tracking-wider">New</span>
       </div>
       <span
         v-if="!product.in_stock"

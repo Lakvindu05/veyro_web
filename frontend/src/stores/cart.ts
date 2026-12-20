@@ -5,7 +5,7 @@
 import { defineStore } from 'pinia'
 import { computed, getCurrentScope, ref, watch } from 'vue'
 
-import type { CartLine } from '../api/types'
+import type { CartLine, QuoteLine } from '../api/types'
 
 const STORAGE_KEY = 'veyro-cart'
 export const MAX_QTY = 10
@@ -82,5 +82,19 @@ export const useCartStore = defineStore('cart', () => {
     items.value = []
   }
 
-  return { items, drawerOpen, restored, count, lines, restore, add, setQty, remove, clear }
+  /** Refresh each item's title, photo, colour and size from the server's quote, so a cart saved
+   * before a product was renamed (or with missing details) still shows the right thing. */
+  function syncDetails(quoted: QuoteLine[]) {
+    for (const line of quoted) {
+      const item = items.value.find(entry => entry.sku === line.sku)
+      if (!item) continue
+      if (item.title !== line.title) item.title = line.title
+      if (item.slug !== line.slug) item.slug = line.slug
+      if (item.colour !== line.colour) item.colour = line.colour
+      if (item.size !== line.size) item.size = line.size
+      if (line.image && item.image !== line.image) item.image = line.image
+    }
+  }
+
+  return { items, drawerOpen, restored, count, lines, restore, add, setQty, remove, clear, syncDetails }
 })

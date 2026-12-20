@@ -48,7 +48,7 @@ function applyPrice() {
           v-for="gender in facets.genders"
           :key="gender"
           type="button"
-          class="rounded-full border px-4 py-2 text-sm font-semibold transition"
+          class="min-h-11 rounded-full border px-4 text-sm font-semibold transition"
           :class="filters.gender === gender ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink'"
           :aria-pressed="filters.gender === gender"
           @click="toggle('gender', gender)"
@@ -65,7 +65,7 @@ function applyPrice() {
           v-for="size in facets.sizes"
           :key="size"
           type="button"
-          class="rounded-lg border py-2 text-sm font-semibold transition"
+          class="min-h-11 rounded-lg border text-sm font-semibold transition"
           :class="filters.size === size ? 'border-ink bg-ink text-white' : 'border-stone-300 bg-white hover:border-ink'"
           :aria-pressed="filters.size === size"
           @click="toggle('size', size)"
@@ -81,7 +81,7 @@ function applyPrice() {
         <li v-for="colour in facets.colours" :key="colour.name">
           <button
             type="button"
-            class="flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-stone-100"
+            class="flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left text-sm hover:bg-stone-100"
             :aria-pressed="filters.colour === colour.name"
             @click="toggle('colour', colour.name)"
           >

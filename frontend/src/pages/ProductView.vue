@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Minus, Plus, Ruler, Store, Truck } from 'lucide-vue-next'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { trackAddToCart, trackProductView } from '../analytics'
@@ -63,6 +63,7 @@ watch(() => product.value?.slug, () => {
 
 watch(selectedColour, () => {
   activeImage.value = 0
+  slider.value?.scrollTo({ left: 0 })
   // Keep the size if it's available in the new colour too
   if (selectedSize.value && !variantFor(selectedColour.value, selectedSize.value)?.in_stock) selectedSize.value = null
 })
@@ -101,6 +102,47 @@ const gallery = computed(() => {
 })
 const currentImage = computed(() => gallery.value[activeImage.value] ?? gallery.value[0] ?? null)
 
+// Phones: the photos are a swipeable strip (CSS scroll snap); the dots follow the swipe
+const slider = ref<HTMLElement | null>(null)
+
+function onSlide() {
+  const el = slider.value
+  if (!el || !el.clientWidth) return
+  const index = Math.round(el.scrollLeft / el.clientWidth)
+  if (index !== activeImage.value) activeImage.value = index
+}
+
+function showImage(index: number) {
+  activeImage.value = index
+  slider.value?.scrollTo({ left: index * slider.value.clientWidth, behavior: 'smooth' })
+}
+
+// Phones: a bar with Add to cart stays at the bottom of the screen whenever the
+// page's own button is out of view, so nobody has to scroll back up to buy
+const buyRow = ref<HTMLElement | null>(null)
+const buyRowVisible = ref(true)
+let buyObserver: IntersectionObserver | undefined
+
+watch(buyRow, el => {
+  buyObserver?.disconnect()
+  if (!el || typeof IntersectionObserver === 'undefined') return
+  buyObserver = new IntersectionObserver(([entry]) => {
+    buyRowVisible.value = Boolean(entry?.isIntersecting)
+  })
+  buyObserver.observe(el)
+})
+const soldOut = computed(() => sizes.value.length > 0 && !sizes.value.some(s => s.available))
+const showBuyBar = computed(() => Boolean(product.value) && !buyRowVisible.value && !soldOut.value)
+
+// While the bar shows, the page gets room for it at the bottom so it never hides the footer
+watch(showBuyBar, show => {
+  if (!import.meta.env.SSR) document.body.classList.toggle('has-buy-bar', show)
+})
+onBeforeUnmount(() => {
+  buyObserver?.disconnect()
+  if (!import.meta.env.SSR) document.body.classList.remove('has-buy-bar')
+})
+
 // Delivery and pickup summary from the shop's settings
 const cheapestDelivery = computed(() => {
   const zones = info.value?.delivery_zones ?? []
@@ -112,7 +154,12 @@ function addToCart() {
   if (!p) return
   if (!selectedSize.value || !selectedVariant.value) {
     sizeError.value = true
-    document.getElementById('size-options')?.focus()
+    // Bring the sizes into the middle of the screen (clear of the sticky header and bar)
+    nextTick(() => {
+      const options = document.getElementById('size-options')
+      options?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      options?.focus({ preventScroll: true })
+    })
     return
   }
   const variant = selectedVariant.value
@@ -168,7 +215,7 @@ usePageMeta(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8">
     <!-- Not found / failed -->
     <div v-if="!product && (notFound || error)" class="mx-auto max-w-lg py-24 text-center" role="alert">
       <h1 class="text-3xl font-extrabold tracking-tight">{{ notFound ? 'We can’t find that style' : 'Something went wrong' }}</h1>
@@ -194,10 +241,10 @@ usePageMeta(() => {
     </div>
 
     <template v-else-if="product">
-      <nav aria-label="Breadcrumb" class="text-xs text-stone-500">
-        <RouterLink to="/" class="hover:text-ink">Home</RouterLink>
+      <nav aria-label="Breadcrumb" class="-my-2.5 flex flex-wrap items-center text-xs text-stone-500">
+        <RouterLink to="/" class="inline-flex min-h-10 items-center hover:text-ink">Home</RouterLink>
         <span class="mx-2" aria-hidden="true">/</span>
-        <RouterLink to="/shop" class="hover:text-ink">Shop</RouterLink>
+        <RouterLink to="/shop" class="inline-flex min-h-10 items-center hover:text-ink">Shop</RouterLink>
         <template v-if="product.category">
           <span class="mx-2" aria-hidden="true">/</span>
           <span>{{ product.category }}</span>
@@ -207,7 +254,44 @@ usePageMeta(() => {
       <div class="mt-6 grid gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
         <!-- Gallery -->
         <section aria-label="Photos" class="lg:sticky lg:top-32 lg:self-start">
-          <div class="relative aspect-square overflow-hidden rounded-3xl bg-stone-100">
+          <!-- Phones and tablets: swipe through the photos, edge to edge -->
+          <div class="relative -mx-4 sm:-mx-6 lg:hidden">
+            <div
+              ref="slider"
+              class="no-scrollbar flex aspect-square snap-x snap-mandatory overflow-x-auto overscroll-x-contain bg-stone-100"
+              @scroll.passive="onSlide"
+            >
+              <div v-for="(image, index) in (gallery.length ? gallery : [null])" :key="image?.url ?? 'placeholder'" class="size-full shrink-0 snap-center">
+                <ProductImage
+                  :src="image?.url"
+                  :alt="image?.alt || `${product.title}${selectedColour ? ` in ${selectedColour}` : ''}`"
+                  :eager="index === 0"
+                  class="size-full object-cover"
+                />
+              </div>
+            </div>
+            <span
+              v-if="savePercent(price, product.compare_at_price)"
+              class="absolute left-4 top-4 rounded-full bg-ember-500 px-3 py-1 text-xs font-bold text-white"
+            >
+              Save {{ savePercent(price, product.compare_at_price) }}%
+            </span>
+            <div v-if="gallery.length > 1" class="absolute inset-x-0 bottom-3 flex justify-center gap-1">
+              <button
+                v-for="(image, index) in gallery"
+                :key="image.url"
+                type="button"
+                class="flex size-6 items-center justify-center"
+                :aria-current="index === activeImage"
+                @click="showImage(index)"
+              >
+                <span class="sr-only">Show photo {{ index + 1 }} of {{ gallery.length }}</span>
+                <span class="block h-1.5 rounded-full bg-ink transition-all" :class="index === activeImage ? 'w-5' : 'w-1.5 opacity-30'" />
+              </button>
+            </div>
+          </div>
+
+          <div class="relative hidden aspect-square overflow-hidden rounded-3xl bg-stone-100 lg:block">
             <ProductImage
               :src="currentImage?.url"
               :alt="currentImage?.alt || `${product.title}${selectedColour ? ` in ${selectedColour}` : ''}`"
@@ -221,7 +305,7 @@ usePageMeta(() => {
               Save {{ savePercent(price, product.compare_at_price) }}%
             </span>
           </div>
-          <ul v-if="gallery.length > 1" class="mt-3 grid grid-cols-5 gap-2 sm:grid-cols-6">
+          <ul v-if="gallery.length > 1" class="mt-3 hidden grid-cols-6 gap-2 lg:grid">
             <li v-for="(image, index) in gallery" :key="image.url">
               <button
                 type="button"
@@ -284,7 +368,7 @@ usePageMeta(() => {
               <button
                 v-if="product.size_chart?.rows.length"
                 type="button"
-                class="flex items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
+                class="-my-2 flex min-h-11 items-center gap-1.5 text-sm font-semibold underline underline-offset-4"
                 @click="sizeChartOpen = true"
               >
                 <Ruler class="size-4" aria-hidden="true" />
@@ -322,7 +406,7 @@ usePageMeta(() => {
           </fieldset>
 
           <!-- Quantity and add to cart -->
-          <div class="mt-8 flex gap-3">
+          <div ref="buyRow" class="mt-8 flex gap-3">
             <div class="flex items-center rounded-full border border-stone-300 bg-white">
               <button type="button" class="rounded-full p-3.5 disabled:opacity-40" :disabled="qty <= 1" @click="qty--">
                 <span class="sr-only">Decrease quantity</span>
@@ -337,10 +421,10 @@ usePageMeta(() => {
             <button
               type="button"
               class="btn flex-1 bg-ink text-white hover:bg-ink-soft"
-              :disabled="sizes.length > 0 && !sizes.some(s => s.available)"
+              :disabled="soldOut"
               @click="addToCart"
             >
-              {{ sizes.length && !sizes.some(s => s.available) ? 'Sold out' : 'Add to cart' }}
+              {{ soldOut ? 'Sold out' : 'Add to cart' }}
               <template v-if="selectedVariant"> · {{ formatPrice(price * qty) }}</template>
             </button>
           </div>
@@ -370,7 +454,7 @@ usePageMeta(() => {
               </div>
             </li>
           </ul>
-          <RouterLink to="/delivery-returns" class="mt-3 inline-block text-sm font-semibold underline underline-offset-4">Delivery & returns</RouterLink>
+          <RouterLink to="/delivery-returns" class="mt-1 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Delivery & returns</RouterLink>
 
           <!-- Specs and description -->
           <div v-if="product.specs.length" class="mt-10">
@@ -395,6 +479,32 @@ usePageMeta(() => {
         <SectionHeading title="You might also like" />
         <ProductGrid :products="product.related" :instalments="instalments" />
       </section>
+
+      <Transition
+        enter-from-class="translate-y-full"
+        leave-to-class="translate-y-full"
+        enter-active-class="transition duration-200"
+        leave-active-class="transition duration-150"
+      >
+        <div
+          v-if="showBuyBar"
+          class="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-paper/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden"
+        >
+          <div class="mx-auto flex max-w-2xl items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold">{{ product.title }}</p>
+              <p class="truncate text-xs text-stone-600">
+                <span class="font-semibold text-ember-600">{{ formatPrice(price) }}</span>
+                <template v-if="selectedSize"> · {{ [selectedColour, `Size ${selectedSize}`].filter(Boolean).join(' · ') }}</template>
+                <template v-else-if="selectedColour"> · {{ selectedColour }}</template>
+              </p>
+            </div>
+            <button type="button" class="btn shrink-0 bg-ink px-5 text-white" @click="addToCart">
+              {{ selectedVariant ? 'Add to cart' : 'Choose size' }}
+            </button>
+          </div>
+        </div>
+      </Transition>
 
       <SizeChartModal v-if="product.size_chart" :open="sizeChartOpen" :chart="product.size_chart" @close="sizeChartOpen = false" />
     </template>

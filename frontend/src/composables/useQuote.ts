@@ -37,6 +37,7 @@ export function useQuote(options: {
       const result = await getQuote(cart.lines, fulfilment, zone)
       if (id !== requestId) return
       quote.value = result
+      cart.syncDetails(result.lines)
       error.value = ''
     }
     catch (err) {

@@ -153,10 +153,10 @@ usePageMeta(() => ({
 
 <template>
   <div class="mx-auto max-w-7xl px-4 pb-10 pt-10 sm:px-6 lg:px-8">
-    <nav aria-label="Breadcrumb" class="text-xs text-stone-500">
-      <RouterLink to="/" class="hover:text-ink">Home</RouterLink>
+    <nav aria-label="Breadcrumb" class="-my-2.5 flex flex-wrap items-center text-xs text-stone-500">
+      <RouterLink to="/" class="inline-flex min-h-10 items-center hover:text-ink">Home</RouterLink>
       <span class="mx-2" aria-hidden="true">/</span>
-      <RouterLink v-if="categorySlug" to="/shop" class="hover:text-ink">Shop</RouterLink>
+      <RouterLink v-if="categorySlug" to="/shop" class="inline-flex min-h-10 items-center hover:text-ink">Shop</RouterLink>
       <span v-else aria-current="page">Shop</span>
       <template v-if="categorySlug">
         <span class="mx-2" aria-hidden="true">/</span>
@@ -175,11 +175,11 @@ usePageMeta(() => ({
     </div>
 
     <!-- Categories as quick links -->
-    <ul v-if="info?.categories.length" class="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+    <ul v-if="info?.categories.length" class="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
       <li>
         <RouterLink
           to="/shop"
-          class="block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold"
+          class="flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold"
           :class="!categorySlug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink'"
         >
           All
@@ -188,7 +188,7 @@ usePageMeta(() => ({
       <li v-for="item in info.categories" :key="item.slug">
         <RouterLink
           :to="`/shop/${item.slug}`"
-          class="block whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold"
+          class="flex min-h-11 items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold"
           :class="item.slug === categorySlug ? 'border-ink bg-ink text-white' : 'border-stone-300 hover:border-ink'"
         >
           {{ item.label }}
@@ -196,10 +196,11 @@ usePageMeta(() => ({
       </li>
     </ul>
 
-    <div class="mt-8 flex items-center justify-between gap-3 border-y border-stone-200 py-3">
+    <!-- top-16 = the header's navigation row (the announcement bar scrolls away) -->
+    <div class="sticky top-16 z-30 -mx-4 mt-6 flex items-center justify-between gap-3 border-y border-stone-200 bg-paper/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-8 lg:bg-transparent lg:px-0 lg:py-3 lg:backdrop-blur-none">
       <button
         type="button"
-        class="flex items-center gap-2 rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold hover:border-ink lg:hidden"
+        class="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-stone-300 bg-white px-4 text-sm font-semibold hover:border-ink lg:hidden"
         @click="filtersOpen = true"
       >
         <SlidersHorizontal class="size-4" aria-hidden="true" />
@@ -225,10 +226,10 @@ usePageMeta(() => ({
       </ul>
       <span v-else class="hidden lg:block" />
 
-      <label class="flex items-center gap-2 text-sm">
-        <span class="text-stone-600">Sort by</span>
+      <label class="flex min-w-0 items-center gap-2 text-sm">
+        <span class="text-stone-600 max-sm:sr-only">Sort by</span>
         <select
-          class="rounded-full border border-stone-300 bg-white py-2 pl-3 pr-8 text-sm font-semibold"
+          class="min-h-11 w-full min-w-0 max-w-[13rem] truncate rounded-full border border-stone-300 bg-white py-2 pl-4 pr-8 text-sm font-semibold"
           :value="sort"
           @change="updateQuery({ sort: ($event.target as HTMLSelectElement).value === 'featured' ? '' : ($event.target as HTMLSelectElement).value })"
         >
@@ -237,7 +238,25 @@ usePageMeta(() => ({
       </label>
     </div>
 
-    <div class="mt-8 grid gap-10 lg:grid-cols-[15rem_1fr]">
+    <!-- Phones and tablets: the active filters as removable chips, one swipeable row -->
+    <ul v-if="activeFilters.length" class="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:hidden" aria-label="Active filters">
+      <li v-for="filter in activeFilters" :key="filter.key" class="shrink-0">
+        <button
+          type="button"
+          class="flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full bg-stone-100 px-3.5 text-sm"
+          @click="updateQuery({ [filter.key]: '' })"
+        >
+          {{ filter.label }}
+          <X class="size-3.5" aria-hidden="true" />
+          <span class="sr-only">Remove filter</span>
+        </button>
+      </li>
+      <li class="shrink-0">
+        <button type="button" class="min-h-10 whitespace-nowrap px-2 text-sm font-semibold underline underline-offset-4" @click="clearAll">Clear all</button>
+      </li>
+    </ul>
+
+    <div class="mt-6 grid gap-10 lg:mt-8 lg:grid-cols-[15rem_1fr]">
       <aside class="hidden lg:block" aria-label="Filters">
         <ShopFilters :facets="data?.facets ?? null" :filters="filters" @update="updateQuery" />
       </aside>

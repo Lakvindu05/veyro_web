@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Lock, Store, Truck } from 'lucide-vue-next'
+import { ChevronDown, Lock, ShoppingBag, Store, Truck } from 'lucide-vue-next'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { trackCheckoutStarted, trackOrderPlaced } from '../analytics'
@@ -72,8 +72,22 @@ const canPlace = computed(() => Boolean(
   && (fulfilment.value === 'Pickup' ? pickupLocation.value : deliveryZone.value),
 ))
 
+// The button stays enabled: tapping it lets the browser jump to the first missing field
+// (all required fields are marked `required`), and anything else is explained in words
 async function submit() {
-  if (!canPlace.value || submitting.value || !paymentMethod.value) return
+  if (submitting.value) return
+  if (!quote.value || quoting.value) {
+    submitError.value = 'Just a moment: we’re still working out your total. Please try again.'
+    return
+  }
+  if (quote.value.errors.length) {
+    submitError.value = 'Please sort out the items marked in your order first.'
+    return
+  }
+  if (!canPlace.value || !paymentMethod.value) {
+    submitError.value = 'Please fill in the details above.'
+    return
+  }
   submitting.value = true
   submitError.value = ''
   try {
@@ -109,8 +123,8 @@ usePageMeta({ title: 'Checkout', description: 'Complete your Veyro order.', noin
 </script>
 
 <template>
-  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-    <h1 class="text-4xl font-extrabold tracking-tight">Checkout</h1>
+  <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Checkout</h1>
 
     <div v-if="!cart.restored" class="mt-10 h-40 animate-pulse rounded-2xl bg-stone-200/60" aria-busy="true" />
 
@@ -119,8 +133,31 @@ usePageMeta({ title: 'Checkout', description: 'Complete your Veyro order.', noin
       <RouterLink to="/shop" class="btn mt-6 bg-ink text-white hover:bg-ink-soft">Shop all</RouterLink>
     </div>
 
-    <form v-else class="mt-10 grid gap-10 lg:grid-cols-[1fr_24rem]" @submit.prevent="submit">
+    <form v-else class="mt-6 grid gap-10 sm:mt-10 lg:grid-cols-[1fr_24rem]" @submit.prevent="submit">
       <div class="space-y-10">
+        <!-- Phones: what's being bought and the total, before the long form -->
+        <details class="group rounded-2xl border border-stone-200 bg-white lg:hidden">
+          <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            <span class="flex items-center gap-2">
+              <ShoppingBag class="size-4" aria-hidden="true" />
+              <span class="group-open:hidden">Show order summary</span>
+              <span class="hidden group-open:inline">Hide order summary</span>
+              <ChevronDown class="size-4 transition group-open:rotate-180" aria-hidden="true" />
+            </span>
+            <span>{{ quote ? formatPrice(quote.grand_total) : '…' }}</span>
+          </summary>
+          <ul class="divide-y divide-stone-200 border-t border-stone-200 px-4">
+            <li v-for="item in cart.items" :key="item.sku" class="flex gap-3 py-3 text-sm">
+              <ProductImage :src="item.image" :alt="item.title" class="size-12 shrink-0 rounded-lg object-cover" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-semibold">{{ item.title }}</p>
+                <p class="text-stone-600">{{ item.colour ? `${item.colour} · ` : '' }}Size {{ item.size }} · Qty {{ item.qty }}</p>
+              </div>
+              <p class="font-semibold">{{ lineFor(item.sku) ? formatPrice(lineFor(item.sku)!.amount) : '…' }}</p>
+            </li>
+          </ul>
+        </details>
+
         <p v-if="infoError && !info" class="rounded-xl bg-ember-50 p-4 text-sm text-ember-600" role="alert">
           We couldn’t load delivery and payment options. {{ infoError }}
         </p>
@@ -128,21 +165,21 @@ usePageMeta({ title: 'Checkout', description: 'Complete your Veyro order.', noin
         <!-- Contact -->
         <fieldset>
           <legend class="text-xl font-bold">Contact details</legend>
-          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <div class="mt-5 grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
             <label class="block">
               <span class="mb-1.5 block text-sm font-semibold">First name</span>
-              <input v-model="form.first_name" class="field" required autocomplete="given-name" maxlength="80">
+              <input v-model="form.first_name" class="field" required autocomplete="given-name" autocapitalize="words" maxlength="80">
             </label>
             <label class="block">
               <span class="mb-1.5 block text-sm font-semibold">Last name</span>
-              <input v-model="form.last_name" class="field" required autocomplete="family-name" maxlength="80">
+              <input v-model="form.last_name" class="field" required autocomplete="family-name" autocapitalize="words" maxlength="80">
             </label>
-            <label class="block">
+            <label class="col-span-2 block sm:col-span-1">
               <span class="mb-1.5 block text-sm font-semibold">Email</span>
-              <input v-model="form.email" class="field" type="email" required autocomplete="email" maxlength="140">
+              <input v-model="form.email" class="field" type="email" required autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="140">
               <span class="mt-1 block text-xs text-stone-500">For your order confirmation.</span>
             </label>
-            <label class="block">
+            <label class="col-span-2 block sm:col-span-1">
               <span class="mb-1.5 block text-sm font-semibold">Mobile number</span>
               <input
                 v-model="form.phone"
@@ -162,7 +199,7 @@ usePageMeta({ title: 'Checkout', description: 'Complete your Veyro order.', noin
         <!-- Delivery or pickup -->
         <fieldset>
           <legend class="text-xl font-bold">Delivery or pickup</legend>
-          <div class="mt-5 grid gap-3 sm:grid-cols-2">
+          <div class="mt-5 grid grid-cols-2 gap-3">
             <label
               class="flex cursor-pointer items-start gap-3 rounded-2xl border bg-white p-4 transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ember-500"
               :class="fulfilment === 'Delivery' ? 'border-ink ring-1 ring-ink' : 'border-stone-200'"
@@ -322,7 +359,7 @@ usePageMeta({ title: 'Checkout', description: 'Complete your Veyro order.', noin
 
         <p v-if="submitError" class="mt-4 rounded-xl bg-ember-50 p-3 text-sm text-ember-600" role="alert">{{ submitError }}</p>
 
-        <button type="submit" class="btn mt-6 w-full bg-ink text-white hover:bg-ink-soft" :disabled="!canPlace || submitting">
+        <button type="submit" class="btn mt-6 min-h-13 w-full bg-ink text-white hover:bg-ink-soft" :disabled="submitting">
           <Lock class="size-4" aria-hidden="true" />
           {{ submitting ? 'Placing order…' : paymentMethod ? `Pay with ${paymentMethod}` : 'Place order' }}
         </button>

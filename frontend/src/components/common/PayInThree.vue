@@ -15,13 +15,15 @@ const each = computed(() => formatPrice(instalment(props.amount, props.instalmen
 
 <template>
   <p v-if="size === 'card'" class="text-xs text-stone-600">
-    or {{ instalments }} × <span class="font-semibold text-ink">{{ each }}</span> with Koko / Mintpay
+    or {{ instalments }} × <span class="font-semibold text-ink">{{ each }}</span><span class="max-sm:hidden"> with Koko / Mintpay</span>
   </p>
-  <p v-else class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-stone-100 px-4 py-3 text-sm">
-    <span>Pay in {{ instalments }} × <strong>{{ each }}</strong> with</span>
-    <span class="rounded bg-ink px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-white">KOKO</span>
-    <span>or</span>
-    <span class="rounded bg-moss-600 px-1.5 py-0.5 text-[0.7rem] font-bold tracking-wide text-white">MINTPAY</span>
-    <span class="text-stone-600">· interest free</span>
-  </p>
+  <div v-else class="rounded-xl bg-stone-100 px-4 py-3 text-sm">
+    <p>Pay in {{ instalments }} × <strong>{{ each }}</strong> <span class="text-stone-600">· interest free</span></p>
+    <p class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-stone-600">
+      with
+      <span class="rounded bg-ink px-1.5 py-0.5 text-xs font-bold tracking-wide text-white">KOKO</span>
+      or
+      <span class="rounded bg-moss-600 px-1.5 py-0.5 text-xs font-bold tracking-wide text-white">MINTPAY</span>
+    </p>
+  </div>
 </template>

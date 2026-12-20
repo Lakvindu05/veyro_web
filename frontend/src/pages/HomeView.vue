@@ -3,10 +3,8 @@ import { computed } from 'vue'
 
 import { getProducts } from '../api/client'
 import SectionHeading from '../components/common/SectionHeading.vue'
-import BrandStory from '../components/home/BrandStory.vue'
 import CategoryTiles from '../components/home/CategoryTiles.vue'
 import HeroSection from '../components/home/HeroSection.vue'
-import UspTiles from '../components/home/UspTiles.vue'
 import ProductGrid from '../components/product/ProductGrid.vue'
 import { useAsyncData } from '../composables/useAsyncData'
 import { usePageMeta } from '../composables/usePageMeta'
@@ -41,7 +39,7 @@ usePageMeta({
 <template>
   <div>
     <HeroSection />
-    <UspTiles />
+    <!-- Hidden until the owner confirms the wording: <UspTiles /> (delivery, pay in 3, exchanges, fit) -->
     <CategoryTiles :categories="categories" />
 
     <section v-if="featured.loading.value || featured.data.value?.items.length" class="mx-auto max-w-7xl px-4 pt-20 sm:px-6 lg:px-8">
@@ -54,6 +52,6 @@ usePageMeta({
       <ProductGrid :products="newArrivals.data.value?.items" :loading="newArrivals.loading.value" :instalments="instalments" />
     </section>
 
-    <BrandStory />
+    <!-- Hidden until the owner writes the real brand story: <BrandStory /> -->
   </div>
 </template>

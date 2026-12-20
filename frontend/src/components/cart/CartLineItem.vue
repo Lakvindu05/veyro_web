@@ -30,10 +30,10 @@ const shortOfStock = computed(() => props.line && props.line.available < props.i
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
           <RouterLink :to="`/products/${item.slug}`" class="font-semibold leading-snug hover:underline" @click="emit('navigate')">
-            {{ line?.title ?? item.title }}
+            {{ line?.title || item.title }}
           </RouterLink>
           <p class="mt-0.5 text-sm text-stone-600">
-            <template v-if="item.colour">{{ item.colour }} · </template>Size {{ item.size }}
+            <template v-if="line?.colour || item.colour">{{ line?.colour || item.colour }} · </template>Size {{ line?.size || item.size }}
           </p>
         </div>
         <p class="shrink-0 font-semibold">
@@ -49,7 +49,7 @@ const shortOfStock = computed(() => props.line && props.line.available < props.i
         <div class="flex items-center rounded-full border border-stone-300">
           <button
             type="button"
-            class="rounded-full p-2 hover:bg-stone-100 disabled:opacity-40"
+            class="flex size-10 items-center justify-center rounded-full hover:bg-stone-100 disabled:opacity-40"
             :disabled="item.qty <= 1"
             @click="cart.setQty(item.sku, item.qty - 1)"
           >
@@ -61,7 +61,7 @@ const shortOfStock = computed(() => props.line && props.line.available < props.i
           </span>
           <button
             type="button"
-            class="rounded-full p-2 hover:bg-stone-100 disabled:opacity-40"
+            class="flex size-10 items-center justify-center rounded-full hover:bg-stone-100 disabled:opacity-40"
             :disabled="item.qty >= maxQty"
             @click="cart.setQty(item.sku, item.qty + 1)"
           >
@@ -69,7 +69,7 @@ const shortOfStock = computed(() => props.line && props.line.available < props.i
             <Plus class="size-3.5" aria-hidden="true" />
           </button>
         </div>
-        <button type="button" class="flex items-center gap-1.5 text-sm text-stone-600 hover:text-ink" @click="cart.remove(item.sku)">
+        <button type="button" class="flex min-h-10 items-center gap-1.5 pl-2 text-sm text-stone-600 hover:text-ink" @click="cart.remove(item.sku)">
           <Trash2 class="size-4" aria-hidden="true" />
           Remove<span class="sr-only"> {{ item.title }}</span>
         </button>
